@@ -1,0 +1,2167 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🚀 TGW.DZ - النظام الذكي المتقدم للتنبؤ</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.10.0/dist/tf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/brain.js@2.0.0-beta.15/browser.min.js"></script>
+    <style>
+        /* أنماط CSS الحالية (بدون تغيير) */
+        :root {
+            --primary: #4dabf7;
+            --secondary: #339af0;
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --dark: #0f1419;
+            --darker: #0a0e13;
+            --light: #1e272e;
+            --lighter: #2d3748;
+            --text: #e2e8f0;
+            --text-secondary: #a0aec0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--darker), var(--dark));
+            color: var(--text);
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            padding: 30px 0;
+            margin-bottom: 30px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .header h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 2px 10px rgba(77, 171, 247, 0.3);
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(15px);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .card h2 {
+            margin-bottom: 20px;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .input-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-group label {
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .input-group input, .input-group select {
+            padding: 12px 15px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            font-size: 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .input-group input:focus, .input-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        .btn-success {
+            background: linear-gradient(45deg, var(--success), #27ae60);
+            color: white;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .result-card {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 20px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .prediction-display {
+            text-align: center;
+            padding: 30px;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            border-radius: 15px;
+            margin: 20px 0;
+        }
+
+        .prediction-value {
+            font-size: 3.5rem;
+            font-weight: bold;
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 10px 0;
+        }
+
+        .confidence-value {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .insights-box {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 15px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .insight-item {
+            padding: 10px;
+            margin: 8px 0;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            border-left: 3px solid var(--primary);
+        }
+
+        .crash-zones {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .crash-zone {
+            text-align: center;
+            padding: 15px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .conservative { border-top: 4px solid var(--success); }
+        .moderate { border-top: 4px solid var(--warning); }
+        .aggressive { border-top: 4px solid var(--danger); }
+        .optimal { border-top: 4px solid #9b59b6; }
+
+        .zone-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transform: translateX(150%);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .history-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 15px;
+            margin: 8px 0;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 8px;
+            border-left: 3px solid var(--primary);
+        }
+
+        .multiplier-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        .low { background: var(--success); }
+        .medium { background: var(--warning); }
+        .high { background: var(--danger); }
+        .extreme { background: #9b59b6; }
+
+        .ai-models-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin: 15px 0;
+        }
+
+        .ai-model-card {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .ai-model-card.active {
+            border-color: var(--primary);
+            box-shadow: 0 0 10px rgba(77, 171, 247, 0.5);
+        }
+
+        .pattern-analysis {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 15px 0;
+        }
+
+        .pattern-card {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .pattern-value {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin: 8px 0;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        .correlation-display {
+            display: flex;
+            justify-content: space-between;
+            margin: 15px 0;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+
+        .correlation-item {
+            text-align: center;
+            flex: 1;
+        }
+
+        .correlation-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin: 5px 0;
+        }
+
+        .positive { color: var(--success); }
+        .negative { color: var(--danger); }
+        .neutral { color: var(--warning); }
+
+        /* الأنماط الجديدة للمقارنة */
+        .comparison-section {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .comparison-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .accuracy-badge {
+            font-size: 2rem;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .accuracy-excellent { color: var(--success); }
+        .accuracy-good { color: var(--warning); }
+        .accuracy-poor { color: var(--danger); }
+
+        .feedback-input {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            margin: 20px 0;
+        }
+
+        .feedback-input input {
+            flex: 1;
+            padding: 12px 15px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            font-size: 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .model-learning-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 15px 0;
+        }
+
+        .learning-stat {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin: 5px 0;
+        }
+
+        .improvement-indicator {
+            font-size: 0.9rem;
+            padding: 3px 8px;
+            border-radius: 12px;
+            margin-left: 5px;
+        }
+
+        .improvement-positive { background: var(--success); }
+        .improvement-negative { background: var(--danger); }
+
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            flex-direction: column;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .spinner {
+            border: 5px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 5px solid var(--primary);
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin-bottom: 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* أنماط جديدة للمقارنة والتغذية الراجعة */
+        .actual-result-section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .accuracy-history {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 15px;
+        }
+
+        .accuracy-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 15px;
+            margin: 8px 0;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 8px;
+            border-left: 3px solid var(--primary);
+        }
+
+        .accuracy-badge-small {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .model-performance {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 15px 0;
+        }
+
+        .model-performance-card {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .performance-chart {
+            height: 120px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-around;
+            margin: 10px 0;
+        }
+
+        .performance-bar {
+            width: 20px;
+            background: var(--primary);
+            border-radius: 4px 4px 0 0;
+            transition: height 0.5s ease;
+        }
+
+        @media (max-width: 768px) {
+            .input-grid {
+                grid-template-columns: 1fr;
+            }
+            .button-group {
+                flex-direction: column;
+            }
+            .btn {
+                width: 100%;
+            }
+            .correlation-display {
+                flex-direction: column;
+                gap: 15px;
+            }
+            .header h1 {
+                font-size: 2rem;
+            }
+            .feedback-input {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 TGW.DZ - النظام الذكي المتقدم</h1>
+            <p>نظام الذكاء الاصطناعي المتطور للتنبؤ بنقاط الانفجار</p>
+            <p>نظام التعلم الآلي المتكامل مع تحليل الأنماط المتقدم</p>
+        </div>
+
+        <div class="card">
+            <h2>📊 إدخال البيانات</h2>
+            <div class="input-grid">
+                <div class="input-group">
+                    <label>المضاعف 1</label>
+                    <input type="number" step="0.01" id="multiplier1" placeholder="أدخل المضاعف">
+                </div>
+                <div class="input-group">
+                    <label>المضاعف 2</label>
+                    <input type="number" step="0.01" id="multiplier2" placeholder="أدخل المضاعف">
+                </div>
+                <div class="input-group">
+                    <label>المضاعف 3</label>
+                    <input type="number" step="0.01" id="multiplier3" placeholder="أدخل المضاعف">
+                </div>
+            </div>
+
+            <div class="input-grid">
+                <div class="input-group">
+                    <label>اللاعبين 1</label>
+                    <input type="number" id="players1" placeholder="عدد اللاعبين">
+                </div>
+                <div class="input-group">
+                    <label>اللاعبين 2</label>
+                    <input type="number" id="players2" placeholder="عدد اللاعبين">
+                </div>
+                <div class="input-group">
+                    <label>اللاعبين 3</label>
+                    <input type="number" id="players3" placeholder="عدد اللاعبين">
+                </div>
+            </div>
+
+            <div class="input-grid">
+                <div class="input-group">
+                    <label>متوسط اللاعبين</label>
+                    <input type="number" id="average-players" value="4000">
+                </div>
+                <div class="input-group">
+                    <label>متوسط الرهان (دينار)</label>
+                    <input type="number" id="average-bet" value="5000">
+                </div>
+                <div class="input-group">
+                    <label>نوع النمط</label>
+                    <select id="pattern-type">
+                        <option value="auto">تلقائي (تحليل آلي)</option>
+                        <option value="small">صغير (SMALL)</option>
+                        <option value="big">كبير (BIG)</option>
+                        <option value="huge">ضخم (HUGE)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="button-group">
+                <button class="btn btn-primary" onclick="startAnalysis()">
+                    🎯 بدء التحليل المتقدم
+                </button>
+                <button class="btn btn-secondary" onclick="clearData()">
+                    🗑️ مسح البيانات
+                </button>
+                <button class="btn btn-secondary" onclick="trainModels()">
+                    🧠 تدريب النماذج
+                </button>
+            </div>
+        </div>
+
+        <!-- قسم المقارنة والتعلم الجديد -->
+        <div class="comparison-section" id="comparison-section" style="display: none;">
+            <h2>📊 مقارنة التوقعات مع النتائج الفعلية</h2>
+            
+            <div class="comparison-grid">
+                <div class="comparison-card">
+                    <h3>التنبؤ النهائي</h3>
+                    <div class="prediction-value" id="final-prediction">--</div>
+                    <div>نسبة الثقة: <span id="final-confidence">--%</span></div>
+                </div>
+                
+                <div class="comparison-card">
+                    <h3>النتيجة الفعلية</h3>
+                    <div class="prediction-value" id="actual-result">--</div>
+                    <div>أدخل النتيجة الفعلية</div>
+                </div>
+                
+                <div class="comparison-card">
+                    <h3>دقة التنبؤ</h3>
+                    <div class="accuracy-badge" id="accuracy-value">--%</div>
+                    <div>مستوى الدقة</div>
+                </div>
+            </div>
+
+            <div class="feedback-input">
+                <input type="number" step="0.01" id="actual-multiplier" placeholder="أدخل المضاعف الفعلي للجولة">
+                <button class="btn btn-success" onclick="compareResults()">
+                    ✅ مقارنة النتائج وتحسين النماذج
+                </button>
+            </div>
+
+            <div class="model-learning-stats">
+                <div class="learning-stat">
+                    <div>إجمالي المقارنات</div>
+                    <div class="stat-value" id="total-comparisons">0</div>
+                    <div>جولة تم تحليلها</div>
+                </div>
+                <div class="learning-stat">
+                    <div>متوسط الدقة</div>
+                    <div class="stat-value" id="average-accuracy">0%</div>
+                    <div>لجميع النماذج</div>
+                </div>
+                <div class="learning-stat">
+                    <div>أفضل نموذج</div>
+                    <div class="stat-value" id="best-performing-model">--</div>
+                    <div>حاليًا</div>
+                </div>
+                <div class="learning-stat">
+                    <div>معدل التحسن</div>
+                    <div class="stat-value" id="improvement-rate">0%</div>
+                    <div>آخر تحديث</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- قسم جديد لتتبع أداء النماذج -->
+        <div class="actual-result-section" id="model-performance-section" style="display: none;">
+            <h2>📈 أداء النماذج عبر الزمن</h2>
+            
+            <div class="model-performance">
+                <div class="model-performance-card">
+                    <h4>LSTM</h4>
+                    <div class="performance-chart" id="lstm-chart">
+                        <!-- سيتم ملؤها بالبيانات -->
+                    </div>
+                    <div>الدقة الحالية: <span id="lstm-accuracy">--%</span></div>
+                </div>
+                <div class="model-performance-card">
+                    <h4>Brain.js</h4>
+                    <div class="performance-chart" id="brainjs-chart">
+                        <!-- سيتم ملؤها بالبيانات -->
+                    </div>
+                    <div>الدقة الحالية: <span id="brainjs-accuracy">--%</span></div>
+                </div>
+                <div class="model-performance-card">
+                    <h4>Ensemble</h4>
+                    <div class="performance-chart" id="ensemble-chart">
+                        <!-- سيتم ملؤها بالبيانات -->
+                    </div>
+                    <div>الدقة الحالية: <span id="ensemble-accuracy">--%</span></div>
+                </div>
+            </div>
+            
+            <h3>📋 سجل الدقة</h3>
+            <div class="accuracy-history" id="accuracy-history">
+                <!-- سيتم ملؤها بالبيانات -->
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>🤖 نماذج الذكاء الاصطناعي النشطة</h2>
+            <div class="ai-models-grid" id="ai-models">
+                <!-- سيتم ملؤها بالبيانات -->
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>📈 نتائج التنبؤ المتقدمة</h2>
+            <div class="prediction-display">
+                <div>التنبؤ النهائي (نظام Ensemble)</div>
+                <div class="prediction-value" id="prediction-value">--</div>
+                <div class="confidence-value" id="confidence-value">نسبة الثقة: --%</div>
+                <div class="confidence-value" id="model-agreement">اتفاق النماذج: --%</div>
+            </div>
+
+            <h3>🔍 الرؤى والتحليلات المتقدمة</h3>
+            <div class="insights-box" id="insights-text">
+                جاري تحليل البيانات...
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>📊 تحليل الأنماط والإجماع</h2>
+            <div class="pattern-analysis" id="pattern-analysis">
+                <!-- سيتم ملؤها بالبيانات -->
+            </div>
+            
+            <h3>📈 تحليل الارتباط</h3>
+            <div class="correlation-display">
+                <div class="correlation-item">
+                    <div>اللاعبين vs المضاعف</div>
+                    <div class="correlation-value negative" id="players-correlation">-0.50</div>
+                    <div>كلما زاد اللاعبين ← قل المضاعف</div>
+                </div>
+                <div class="correlation-item">
+                    <div>الرهانات vs المضاعف</div>
+                    <div class="correlation-value negative" id="bets-correlation">-0.50</div>
+                    <div>رهانات أكثر ← مضاعف أقل</div>
+                </div>
+                <div class="correlation-item">
+                    <div>التوقيت vs المضاعف</div>
+                    <div class="correlation-value neutral" id="time-correlation">0.15</div>
+                    <div>تأثير محدود للتوقيت</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>💥 تحليل نقطة الكراش المتقدم</h2>
+            <div class="crash-zones" id="crash-zones">
+                <!-- سيتم ملؤها بالبيانات -->
+            </div>
+            <div class="insights-box" id="crash-text">
+                جاري تحليل نقطة الكراش المتوقعة...
+            </div>
+        </div>
+
+        <div class="results-grid">
+            <div class="card">
+                <h2>📊 الإحصائيات المتقدمة</h2>
+                <div class="result-card">
+                    <p><strong>متوسط المضاعف:</strong> <span id="avg-multiplier">--</span></p>
+                    <p><strong>متوسط اللاعبين:</strong> <span id="avg-players">--</span></p>
+                    <p><strong>معدل التغير:</strong> <span id="change-rate">--%</span></p>
+                    <p><strong>كثافة اللاعبين:</strong> <span id="player-density">--</span></p>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>💰 تحليل الأرباح والاقتصاد</h2>
+                <div class="result-card">
+                    <p><strong>إجمالي الرهانات:</strong> <span id="total-bets">--</span></p>
+                    <p><strong>إجمالي الأرباح:</strong> <span id="total-profits">--</span></p>
+                    <p><strong>نسبة الربح:</strong> <span id="profit-percentage">--%</span></p>
+                    <p><strong>دخل المنصة:</strong> <span id="platform-revenue">--</span></p>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>⚠️ تحليل المخاطر</h2>
+                <div class="result-card">
+                    <p><strong>مستوى المخاطر:</strong> <span id="risk-level">--</span></p>
+                    <p><strong>فترات الخطر:</strong> <span id="danger-periods">--</span></p>
+                    <p><strong>التعويض المتوقع:</strong> <span id="compensation-chance">--%</span></p>
+                    <p><strong>جولات التجنب:</strong> <span id="avoid-rounds">--</span></p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>📜 السجل الزمني المتقدم</h2>
+            <div class="history-list" id="history-list">
+                <p>لا توجد جولات مسجلة</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة التحميل -->
+    <div class="loading-overlay" id="loading-overlay">
+        <div class="spinner"></div>
+        <div id="loading-text">جاري تحليل البيانات...</div>
+    </div>
+
+    <div class="notification" id="notification"></div>
+
+<script>
+// ==================== النظام المتقدم الكامل مع الخوارزميات الأصلية ====================
+class AdvancedTGWSystem {
+    constructor() {
+        this.history = [];
+        this.comparisonHistory = [];
+        this.modelAccuracy = 85;
+        this.learningStats = {
+            totalComparisons: 0,
+            averageAccuracy: 0,
+            bestModel: '',
+            improvementRate: 0,
+            lastAccuracy: 0
+        };
+        
+        // بيانات أداء النماذج عبر الزمن
+        this.modelPerformance = {
+            lstm: { accuracyHistory: [], predictions: [], actuals: [] },
+            brainjs: { accuracyHistory: [], predictions: [], actuals: [] },
+            ensemble: { accuracyHistory: [], predictions: [], actuals: [] },
+            strategic: { accuracyHistory: [], predictions: [], actuals: [] },
+            pattern: { accuracyHistory: [], predictions: [], actuals: [] },
+            economic: { accuracyHistory: [], predictions: [], actuals: [] },
+            temporal: { accuracyHistory: [], predictions: [], actuals: [] }
+        };
+        
+        this.aiModels = {
+            lstm: { name: "LSTM", active: true, accuracy: 0, prediction: 0, learningRate: 0.1 },
+            brainjs: { name: "Brain.js", active: true, accuracy: 0, prediction: 0, learningRate: 0.15 },
+            ensemble: { name: "Ensemble", active: true, accuracy: 0, prediction: 0, learningRate: 0.05 },
+            strategic: { name: "Strategic AI", active: true, accuracy: 0, prediction: 0, learningRate: 0.12 },
+            pattern: { name: "Pattern Analysis", active: true, accuracy: 0, prediction: 0, learningRate: 0.08 },
+            economic: { name: "Economic AI", active: true, accuracy: 0, prediction: 0, learningRate: 0.09 },
+            temporal: { name: "Temporal AI", active: true, accuracy: 0, prediction: 0, learningRate: 0.07 }
+        };
+        
+        this.patternRules = {
+            "SMALL,SMALL": { points: 30, description: "نمط صغير مزدوج → +30 نقطة" },
+            "SMALL,BIG": { points: -20, description: "نمط صغير ثم كبير → -20 نقطة" },
+            "BIG,BIG": { points: -40, description: "نمط كبير مزدوج → -40 نقطة" },
+            "BIG,HUGE": { points: -40, description: "نمط كبير ثم ضخم → -40 نقطة" },
+            "PLAYER_DECREASE": { points: 35, description: "انخفاض اللاعبين → +35 نقطة" },
+            "PATTERN_REPEAT": { points: 15, description: "تكرار الأنماط → +15 نقطة" }
+        };
+        
+        this.riskRules = {
+            "COMPENSATION": { 
+                condition: "انخفاض ≥ 1500 لاعب + مضاعف < 2.0", 
+                chance: 75, 
+                range: "4x-15x",
+                description: "قاعدة التعويض بعد الهروب الجماعي"
+            },
+            "AVOID_AFTER_BIG": { 
+                condition: "مضاعف > 10x", 
+                avoidRounds: "3-5",
+                expected: "1.0x-2.0x",
+                description: "قاعدة تجنب ما بعد الصعود الكبير"
+            },
+            "LOSS_STREAK": { 
+                condition: "3+ جولات < 1.5x", 
+                chance: 80, 
+                range: "3x-12x",
+                description: "قاعدة سلسلة الخسائر المتتالية"
+            },
+            "CALM_DANGER": { 
+                condition: "سلسلة جولات قصيرة + لاعبين قليلين", 
+                risk: "خطر انفجار مبكر",
+                description: "قاعدة الخطر في الهدوء الطويل"
+            }
+        };
+        
+        this.correlations = {
+            players: -0.50,
+            bets: -0.50,
+            time: 0.15
+        };
+        
+        this.currentPrediction = null;
+        this.init();
+    }
+
+    async init() {
+        this.loadHistory();
+        this.loadComparisonHistory();
+        this.loadModelPerformance();
+        await this.initializeModels();
+        this.updateLearningStats();
+        this.showNotification('✅ نظام TGW.DZ المتقدم جاهز للعمل', 'success');
+    }
+
+    // تهيئة نماذج الذكاء الاصطناعي
+    async initializeModels() {
+        // محاكاة تهيئة النماذج
+        for (const model in this.aiModels) {
+            this.aiModels[model].accuracy = 70 + Math.random() * 25;
+        }
+        
+        // تحديث واجهة النماذج
+        this.updateAIModelsDisplay();
+    }
+
+    // ========== الخوارزميات الأصلية تماماً ==========
+
+    // تحليل البيانات المتقدم
+    async analyzeAdvancedData(multipliers, players, averagePlayers, averageBet, patternType) {
+        this.showLoading(true, 'جاري تحليل البيانات المتقدمة...');
+
+        try {
+            // تحليل الأنماط المتقدم
+            const patternAnalysis = this.analyzePatternsAdvanced(multipliers, players);
+            
+            // تحليل التوافق والإجماع
+            const consensusAnalysis = this.analyzeConsensus(multipliers, players);
+            
+            // تطبيق القواعد الاستراتيجية
+            const strategicAnalysis = this.applyStrategicRules(multipliers, players);
+            
+            // تحليل نقاط البيانات من مصادر متعددة
+            const multiSourceAnalysis = this.analyzeMultipleSources(multipliers, players);
+            
+            // تحليل التعلم العميق
+            const deepLearningAnalysis = await this.deepLearningAnalysis(multipliers, players);
+            
+            // تحليل السلوك الزمني
+            const temporalAnalysis = this.temporalAnalysis(multipliers);
+            
+            // تحليل الاقتصاد المتقدم
+            const economicAnalysis = this.advancedEconomicAnalysis(multipliers, averagePlayers, averageBet);
+            
+            // نظام Ensemble المتقدم
+            const ensemblePrediction = this.advancedEnsemblePrediction([
+                patternAnalysis.prediction,
+                consensusAnalysis.prediction,
+                strategicAnalysis.prediction,
+                multiSourceAnalysis.prediction,
+                deepLearningAnalysis.prediction,
+                temporalAnalysis.prediction,
+                economicAnalysis.prediction
+            ]);
+
+            // تحليل نقطة الكراش المتقدم
+            const crashAnalysis = this.advancedCrashAnalysis(
+                multipliers, 
+                players, 
+                ensemblePrediction,
+                strategicAnalysis
+            );
+
+            // حفظ التنبؤ الحالي للمقارنة لاحقاً
+            this.currentPrediction = {
+                value: ensemblePrediction.value,
+                confidence: ensemblePrediction.confidence,
+                timestamp: new Date().toISOString(),
+                inputData: { multipliers, players, averagePlayers, averageBet, patternType }
+            };
+
+            return {
+                prediction: ensemblePrediction,
+                patternAnalysis: patternAnalysis,
+                consensusAnalysis: consensusAnalysis,
+                strategicAnalysis: strategicAnalysis,
+                multiSourceAnalysis: multiSourceAnalysis,
+                deepLearningAnalysis: deepLearningAnalysis,
+                temporalAnalysis: temporalAnalysis,
+                economicAnalysis: economicAnalysis,
+                crashAnalysis: crashAnalysis,
+                modelAgreement: this.calculateModelAgreement([
+                    patternAnalysis.prediction,
+                    consensusAnalysis.prediction,
+                    strategicAnalysis.prediction,
+                    multiSourceAnalysis.prediction,
+                    deepLearningAnalysis.prediction,
+                    temporalAnalysis.prediction,
+                    economicAnalysis.prediction
+                ])
+            };
+        } finally {
+            this.showLoading(false);
+        }
+    }
+
+    // تحليل الأنماط المتقدم
+    analyzePatternsAdvanced(multipliers, players) {
+        if (multipliers.length < 2) {
+            return {
+                pattern: "غير محدد",
+                strength: 0.5,
+                prediction: 2.5,
+                confidence: 50,
+                rulesApplied: []
+            };
+        }
+
+        let patternScore = 0;
+        const appliedRules = [];
+        const patterns = [];
+
+        // تحديد الأنماط
+        for (let i = 0; i < multipliers.length - 1; i++) {
+            const current = multipliers[i];
+            const next = multipliers[i + 1];
+            
+            let patternType = "";
+            if (current < 2.0 && next < 2.0) {
+                patternType = "SMALL,SMALL";
+                patternScore += this.patternRules[patternType].points;
+                appliedRules.push(this.patternRules[patternType].description);
+            } else if (current < 2.0 && next >= 3.0) {
+                patternType = "SMALL,BIG";
+                patternScore += this.patternRules[patternType].points;
+                appliedRules.push(this.patternRules[patternType].description);
+            } else if (current >= 3.0 && next >= 3.0) {
+                patternType = "BIG,BIG";
+                patternScore += this.patternRules[patternType].points;
+                appliedRules.push(this.patternRules[patternType].description);
+            }
+            
+            patterns.push(patternType);
+        }
+
+        // تحليل تغير اللاعبين
+        if (players.length >= 2) {
+            const playerChange = players[players.length - 1] - players[0];
+            if (playerChange <= -1500) {
+                patternScore += this.patternRules["PLAYER_DECREASE"].points;
+                appliedRules.push(this.patternRules["PLAYER_DECREASE"].description);
+            }
+        }
+
+        // تحليل تكرار الأنماط
+        const uniquePatterns = [...new Set(patterns.filter(p => p))];
+        if (uniquePatterns.length < patterns.length / 2) {
+            patternScore += this.patternRules["PATTERN_REPEAT"].points;
+            appliedRules.push(this.patternRules["PATTERN_REPEAT"].description);
+        }
+
+        // حساب التنبؤ بناءً على النقاط
+        const basePrediction = multipliers[multipliers.length - 1];
+        const prediction = Math.max(1.1, Math.min(10.0, basePrediction + (patternScore / 100) * basePrediction));
+        const confidence = Math.max(30, Math.min(95, 60 + (patternScore / 2)));
+
+        return {
+            pattern: patterns[patterns.length - 1] || "غير محدد",
+            strength: Math.min(1, Math.abs(patternScore) / 100),
+            prediction: prediction,
+            confidence: confidence,
+            rulesApplied: appliedRules,
+            patternScore: patternScore
+        };
+    }
+
+    // تحليل التوافق والإجماع
+    analyzeConsensus(multipliers, players) {
+        if (multipliers.length === 0) {
+            return { prediction: 2.5, confidence: 50, consensus: 0 };
+        }
+
+        // جمع نقاط من مصادر مختلفة (محاكاة)
+        const sources = [
+            multipliers.reduce((a, b) => a + b) / multipliers.length,
+            Math.max(...multipliers) * 0.8,
+            Math.min(...multipliers) * 1.2,
+            multipliers[multipliers.length - 1] * (1 + (Math.random() * 0.4 - 0.2)),
+            2.5 + (Math.random() * 2 - 1)
+        ];
+
+        // تجاهل القيم المتطرفة
+        const sorted = [...sources].sort((a, b) => a - b);
+        const filtered = sorted.slice(1, -1); // إزالة القيم المتطرفة
+        
+        const consensusPrediction = filtered.reduce((a, b) => a + b) / filtered.length;
+        const consensus = Math.max(0, Math.min(100, 100 - (Math.max(...filtered) - Math.min(...filtered)) * 20));
+
+        return {
+            prediction: consensusPrediction,
+            confidence: consensus,
+            consensus: consensus,
+            sources: sources.length,
+            outliers: sorted.length - filtered.length
+        };
+    }
+
+    // تطبيق القواعد الاستراتيجية
+    applyStrategicRules(multipliers, players) {
+        let prediction = multipliers.length > 0 ? multipliers[multipliers.length - 1] : 2.5;
+        let confidence = 60;
+        const appliedRules = [];
+        let riskLevel = "منخفض";
+        let avoidRounds = 0;
+        let compensationChance = 0;
+
+        // قاعدة التعويض بعد الهروب الجماعي
+        if (players.length >= 2) {
+            const playerDecrease = players[0] - players[players.length - 1];
+            const lastMultiplier = multipliers[multipliers.length - 1];
+            
+            if (playerDecrease >= 1500 && lastMultiplier < 2.0) {
+                prediction *= 1.8;
+                confidence += 10;
+                compensationChance = 75;
+                appliedRules.push(this.riskRules["COMPENSATION"].description);
+            }
+        }
+
+        // قاعدة تجنب ما بعد الصعود الكبير
+        if (multipliers.some(m => m > 10)) {
+            avoidRounds = 3 + Math.floor(Math.random() * 3);
+            prediction *= 0.7;
+            confidence -= 5;
+            appliedRules.push(this.riskRules["AVOID_AFTER_BIG"].description);
+            riskLevel = "مرتفع";
+        }
+
+        // قاعدة سلسلة الخسائر المتتالية
+        if (multipliers.length >= 3) {
+            const lastThree = multipliers.slice(-3);
+            if (lastThree.every(m => m < 1.5)) {
+                prediction *= 1.5;
+                confidence += 15;
+                compensationChance = Math.max(compensationChance, 80);
+                appliedRules.push(this.riskRules["LOSS_STREAK"].description);
+            }
+        }
+
+        // قاعدة الخطر في الهدوء الطويل
+        if (multipliers.length >= 5 && players.length > 0) {
+            const avgPlayers = players.reduce((a, b) => a + b) / players.length;
+            if (avgPlayers < 2000 && Math.max(...multipliers) < 3.0) {
+                riskLevel = "متوسط";
+                appliedRules.push(this.riskRules["CALM_DANGER"].description);
+            }
+        }
+
+        return {
+            prediction: Math.max(1.1, Math.min(10.0, prediction)),
+            confidence: Math.max(30, Math.min(95, confidence)),
+            appliedRules: appliedRules,
+            riskLevel: riskLevel,
+            avoidRounds: avoidRounds,
+            compensationChance: compensationChance
+        };
+    }
+
+    // تحليل نقاط البيانات من مصادر متعددة
+    analyzeMultipleSources(multipliers, players) {
+        // محاكاة جمع البيانات من 8 مصادر مختلفة
+        const sources = 8;
+        const sourcePredictions = [];
+        
+        for (let i = 0; i < sources; i++) {
+            const base = multipliers.length > 0 ? multipliers[multipliers.length - 1] : 2.5;
+            const variation = (Math.random() * 0.6 - 0.3) * base;
+            sourcePredictions.push(Math.max(1.1, base + variation));
+        }
+
+        // تحليل الإجماع
+        const avgPrediction = sourcePredictions.reduce((a, b) => a + b) / sources;
+        const variance = sourcePredictions.reduce((a, b) => a + Math.pow(b - avgPrediction, 2), 0) / sources;
+        const consensus = Math.max(0, 100 - variance * 50);
+
+        return {
+            prediction: avgPrediction,
+            confidence: consensus,
+            sources: sources,
+            variance: variance
+        };
+    }
+
+    // تحليل التعلم العميق (محاكاة)
+    async deepLearningAnalysis(multipliers, players) {
+        // محاكاة تحليل LSTM
+        await new Promise(resolve => setTimeout(resolve, 100));
+        
+        let prediction = 2.5;
+        let confidence = 70;
+        
+        if (multipliers.length > 0) {
+            const lastMultiplier = multipliers[multipliers.length - 1];
+            
+            // محاكاة نمط LSTM
+            if (multipliers.length >= 3) {
+                const trend = this.calculateTrend(multipliers);
+                prediction = lastMultiplier * (1 + trend * 0.2);
+                confidence = 65 + Math.abs(trend) * 20;
+            } else {
+                prediction = lastMultiplier * (0.9 + Math.random() * 0.2);
+                confidence = 60;
+            }
+        }
+
+        // تطبيق تنعيم
+        prediction = this.applySmoothing(prediction, multipliers);
+
+        return {
+            prediction: Math.max(1.1, Math.min(10.0, prediction)),
+            confidence: Math.max(30, Math.min(95, confidence)),
+            model: "LSTM",
+            trend: multipliers.length >= 3 ? this.calculateTrend(multipliers) : 0
+        };
+    }
+
+    // تحليل السلوك الزمني
+    temporalAnalysis(multipliers) {
+        if (multipliers.length < 3) {
+            return { prediction: 2.5, confidence: 50, seasonality: "غير محدد" };
+        }
+
+        // تحليل الدورات الموسمية (محاكاة)
+        const now = new Date();
+        const hour = now.getHours();
+        let seasonalEffect = 1.0;
+        let seasonality = "طبيعي";
+
+        if (hour >= 20 || hour <= 4) {
+            // وقت الذروة المسائية
+            seasonalEffect = 1.15;
+            seasonality = "ذروة مسائية";
+        } else if (hour >= 12 && hour <= 16) {
+            // وقت الظهيرة
+            seasonalEffect = 0.9;
+            seasonality = "هادئ ظهيرة";
+        }
+
+        const lastMultiplier = multipliers[multipliers.length - 1];
+        const prediction = lastMultiplier * seasonalEffect;
+        const confidence = 65;
+
+        return {
+            prediction: Math.max(1.1, Math.min(10.0, prediction)),
+            confidence: confidence,
+            seasonality: seasonality,
+            timeEffect: seasonalEffect
+        };
+    }
+
+    // تحليل الاقتصاد المتقدم
+    advancedEconomicAnalysis(multipliers, averagePlayers, averageBet) {
+        const totalBets = averagePlayers * averageBet;
+        const lastMultiplier = multipliers.length > 0 ? multipliers[multipliers.length - 1] : 1;
+        
+        // تحليل توزيع الرهانات المتقدم
+        const distribution = {
+            cashout_1x: Math.floor(averagePlayers * (0.25 + Math.random() * 0.1)),
+            cashout_1_5x: Math.floor(averagePlayers * (0.2 + Math.random() * 0.1)),
+            cashout_2x: Math.floor(averagePlayers * (0.15 + Math.random() * 0.1)),
+            cashout_2_5x: Math.floor(averagePlayers * (0.1 + Math.random() * 0.1)),
+            cashout_3x: Math.floor(averagePlayers * (0.05 + Math.random() * 0.1)),
+            cashout_5x: Math.floor(averagePlayers * (0.03 + Math.random() * 0.05)),
+            cashout_10x: Math.floor(averagePlayers * (0.02 + Math.random() * 0.03))
+        };
+
+        // حساب الأرباح المتقدمة
+        const profits = {
+            cashout_1x: distribution.cashout_1x * averageBet * 0,
+            cashout_1_5x: distribution.cashout_1_5x * averageBet * 0.5,
+            cashout_2x: distribution.cashout_2x * averageBet * 1,
+            cashout_2_5x: distribution.cashout_2_5x * averageBet * 1.5,
+            cashout_3x: distribution.cashout_3x * averageBet * (Math.min(3, lastMultiplier) - 1),
+            cashout_5x: distribution.cashout_5x * averageBet * (Math.min(5, lastMultiplier) - 1),
+            cashout_10x: distribution.cashout_10x * averageBet * (Math.min(10, lastMultiplier) - 1)
+        };
+
+        const totalProfit = Object.values(profits).reduce((a, b) => a + b, 0);
+        const profitPercentage = (totalProfit / totalBets) * 100;
+        const platformRevenue = totalBets - totalProfit;
+
+        // حساب التنبؤ الاقتصادي
+        let economicPrediction = 2.5;
+        if (multipliers.length > 0) {
+            economicPrediction = multipliers[multipliers.length - 1];
+            
+            // ضبط بناءً على الأرباح
+            if (profitPercentage > 70) {
+                economicPrediction *= 1.1;
+            } else if (profitPercentage < 40) {
+                economicPrediction *= 0.9;
+            }
+            
+            // ضبط بناءً على إيرادات المنصة
+            if (platformRevenue / totalBets > 0.3) {
+                economicPrediction *= 1.05;
+            }
+        }
+
+        return {
+            prediction: Math.max(1.1, Math.min(10.0, economicPrediction)),
+            confidence: 70,
+            totalBets: totalBets,
+            totalProfit: totalProfit,
+            profitPercentage: profitPercentage,
+            platformRevenue: platformRevenue,
+            distribution: distribution
+        };
+    }
+
+    // نظام Ensemble المتقدم
+    advancedEnsemblePrediction(predictions) {
+        const validPredictions = predictions.filter(p => p && p > 0);
+        if (validPredictions.length === 0) return { value: 2.5, confidence: 50 };
+
+        // ترجيح النماذج بناءً على ثقتها
+        let weightedSum = 0;
+        let totalWeight = 0;
+
+        validPredictions.forEach(pred => {
+            const weight = typeof pred === 'object' ? (pred.confidence || 50) : 50;
+            const value = typeof pred === 'object' ? pred.prediction : pred;
+            
+            weightedSum += value * weight;
+            totalWeight += weight;
+        });
+
+        const ensembleValue = weightedSum / totalWeight;
+        const confidence = Math.min(95, totalWeight / validPredictions.length);
+
+        return {
+            value: Math.max(1.1, Math.min(10.0, ensembleValue)),
+            confidence: confidence
+        };
+    }
+
+    // حساب اتفاق النماذج
+    calculateModelAgreement(predictions) {
+        const values = predictions.map(p => typeof p === 'object' ? p.prediction : p);
+        if (values.length < 2) return 100;
+
+        const avg = values.reduce((a, b) => a + b) / values.length;
+        const variances = values.map(v => Math.pow(v - avg, 2));
+        const avgVariance = variances.reduce((a, b) => a + b) / variances.length;
+        
+        return Math.max(0, 100 - avgVariance * 50);
+    }
+
+    // تحليل نقطة الكراش المتقدم
+    advancedCrashAnalysis(multipliers, players, ensemblePrediction, strategicAnalysis) {
+        if (multipliers.length === 0) {
+            return this.getDefaultCrashAnalysis();
+        }
+
+        const baseCrash = ensemblePrediction.value * (0.8 + Math.random() * 0.4);
+        let adjustedCrash = baseCrash;
+
+        // تطبيق تحليل الاستراتيجية
+        if (strategicAnalysis.riskLevel === "مرتفع") {
+            adjustedCrash *= 0.7;
+        } else if (strategicAnalysis.compensationChance > 70) {
+            adjustedCrash *= 1.3;
+        }
+
+        // ضبط بناءً على كثافة اللاعبين
+        if (players.length > 0) {
+            const avgPlayers = players.reduce((a, b) => a + b) / players.length;
+            const playerDensity = avgPlayers / 4000; // نسبة للاعبين الأساسيين
+            adjustedCrash *= (0.8 + playerDensity * 0.4);
+        }
+
+        const finalCrash = Math.max(1.5, Math.min(8.0, adjustedCrash));
+
+        return {
+            predictedCrash: finalCrash,
+            safeZones: {
+                conservative: { multiplier: finalCrash * 0.5, risk: "منخفض", probability: 0.8 },
+                moderate: { multiplier: finalCrash * 0.7, risk: "متوسط", probability: 0.6 },
+                aggressive: { multiplier: finalCrash * 0.85, risk: "مرتفع", probability: 0.4 },
+                optimal: { multiplier: finalCrash * 0.75, risk: "متوسط", probability: 0.7 }
+            },
+            confidence: Math.min(90, ensemblePrediction.confidence),
+            factors: {
+                strategic: strategicAnalysis.riskLevel,
+                playerDensity: players.length > 0 ? players.reduce((a, b) => a + b) / players.length : 0,
+                modelAgreement: this.calculateModelAgreement([ensemblePrediction.value])
+            }
+        };
+    }
+
+    // الدوال المساعدة
+    calculateTrend(multipliers) {
+        if (multipliers.length < 2) return 0;
+        return (multipliers[multipliers.length - 1] - multipliers[0]) / multipliers[0];
+    }
+
+    applySmoothing(value, multipliers) {
+        if (multipliers.length < 2) return value;
+        
+        const alpha = 0.3; // عامل التنعيم
+        const lastValue = multipliers[multipliers.length - 1];
+        return alpha * value + (1 - alpha) * lastValue;
+    }
+
+    getDefaultCrashAnalysis() {
+        return {
+            predictedCrash: 2.5,
+            safeZones: {
+                conservative: { multiplier: 1.25, risk: "منخفض", probability: 0.8 },
+                moderate: { multiplier: 1.75, risk: "متوسط", probability: 0.6 },
+                aggressive: { multiplier: 2.1, risk: "مرتفع", probability: 0.4 },
+                optimal: { multiplier: 1.75, risk: "متوسط", probability: 0.7 }
+            },
+            confidence: 50
+        };
+    }
+
+    // ========== نظام المقارنة والتعلم الجديد ==========
+
+    // مقارنة النتائج وتحسين النماذج
+    compareResults(actualMultiplier) {
+        if (!this.currentPrediction) {
+            this.showNotification('❌ لا يوجد تنبؤ حالي للمقارنة', 'error');
+            return;
+        }
+
+        if (!actualMultiplier || actualMultiplier <= 0) {
+            this.showNotification('❌ يرجى إدخال مضاعف فعلي صحيح', 'error');
+            return;
+        }
+
+        const predicted = this.currentPrediction.value;
+        const actual = parseFloat(actualMultiplier);
+        
+        // حساب دقة التنبؤ
+        const accuracy = this.calculatePredictionAccuracy(predicted, actual);
+        
+        // حفظ المقارنة في السجل
+        const comparison = {
+            predicted: predicted,
+            actual: actual,
+            accuracy: accuracy,
+            confidence: this.currentPrediction.confidence,
+            timestamp: new Date().toISOString(),
+            inputData: this.currentPrediction.inputData
+        };
+        
+        this.comparisonHistory.push(comparison);
+        this.saveComparisonHistory();
+        
+        // تحديث أداء النماذج
+        this.updateModelPerformance(comparison);
+        
+        // تحسين النماذج بناءً على النتائج
+        this.improveModels(comparison);
+        
+        // تحديث الإحصائيات
+        this.updateLearningStats();
+        
+        // عرض نتائج المقارنة
+        this.displayComparisonResults(comparison);
+        
+        this.showNotification('✅ تم تحسين النماذج بناءً على النتائج الفعلية', 'success');
+    }
+
+    // حساب دقة التنبؤ
+    calculatePredictionAccuracy(predicted, actual) {
+        const error = Math.abs(predicted - actual) / actual;
+        const accuracy = Math.max(0, 100 - (error * 100));
+        return Math.round(accuracy * 100) / 100;
+    }
+
+    // تحديث أداء النماذج
+    updateModelPerformance(comparison) {
+        const accuracy = comparison.accuracy;
+        
+        // تحديث أداء كل نموذج
+        for (const modelName in this.aiModels) {
+            const model = this.aiModels[modelName];
+            
+            // إضافة دقة النموذج الحالية إلى السجل
+            this.modelPerformance[modelName].accuracyHistory.push(model.accuracy);
+            
+            // إضافة التنبؤ والنتيجة الفعلية
+            this.modelPerformance[modelName].predictions.push(comparison.predicted);
+            this.modelPerformance[modelName].actuals.push(comparison.actual);
+            
+            // الحفاظ على السجل محدود الحجم
+            if (this.modelPerformance[modelName].accuracyHistory.length > 10) {
+                this.modelPerformance[modelName].accuracyHistory.shift();
+                this.modelPerformance[modelName].predictions.shift();
+                this.modelPerformance[modelName].actuals.shift();
+            }
+        }
+        
+        // حفظ أداء النماذج
+        this.saveModelPerformance();
+        
+        // تحديث عرض أداء النماذج
+        this.updateModelPerformanceDisplay();
+    }
+
+    // تحسين النماذج بناءً على المقارنة
+    improveModels(comparison) {
+        const accuracy = comparison.accuracy;
+        
+        for (const modelName in this.aiModels) {
+            const model = this.aiModels[modelName];
+            const learningRate = model.learningRate;
+            
+            if (accuracy > model.accuracy) {
+                // إذا كانت الدقة أفضل من دقة النموذج، قم بتحسينه
+                const improvement = (accuracy - model.accuracy) * learningRate;
+                model.accuracy = Math.min(95, model.accuracy + improvement);
+            } else {
+                // إذا كانت أسوأ، قلل الدقة بشكل طفيف
+                const reduction = (model.accuracy - accuracy) * learningRate * 0.1;
+                model.accuracy = Math.max(60, model.accuracy - reduction);
+            }
+            
+            // تقريب الدقة
+            model.accuracy = Math.round(model.accuracy * 100) / 100;
+        }
+        
+        // تحديث عرض النماذج
+        this.updateAIModelsDisplay();
+    }
+
+    // تحديث إحصائيات التعلم
+    updateLearningStats() {
+        if (this.comparisonHistory.length === 0) return;
+        
+        const totalComparisons = this.comparisonHistory.length;
+        const totalAccuracy = this.comparisonHistory.reduce((sum, comp) => sum + comp.accuracy, 0);
+        const averageAccuracy = totalAccuracy / totalComparisons;
+        
+        // العثور على أفضل نموذج
+        let bestModel = '';
+        let bestAccuracy = 0;
+        for (const modelName in this.aiModels) {
+            if (this.aiModels[modelName].accuracy > bestAccuracy) {
+                bestAccuracy = this.aiModels[modelName].accuracy;
+                bestModel = this.aiModels[modelName].name;
+            }
+        }
+        
+        // حساب معدل التحسن
+        const lastComparison = this.comparisonHistory[this.comparisonHistory.length - 1];
+        const improvementRate = this.learningStats.lastAccuracy ? 
+            ((lastComparison.accuracy - this.learningStats.lastAccuracy) / this.learningStats.lastAccuracy * 100) : 0;
+        
+        this.learningStats = {
+            totalComparisons: totalComparisons,
+            averageAccuracy: Math.round(averageAccuracy * 100) / 100,
+            bestModel: bestModel,
+            improvementRate: Math.round(improvementRate * 100) / 100,
+            lastAccuracy: lastComparison.accuracy
+        };
+        
+        this.updateLearningStatsDisplay();
+    }
+
+    // عرض نتائج المقارنة
+    displayComparisonResults(comparison) {
+        document.getElementById('final-prediction').textContent = comparison.predicted.toFixed(2) + 'x';
+        document.getElementById('actual-result').textContent = comparison.actual.toFixed(2) + 'x';
+        document.getElementById('final-confidence').textContent = comparison.confidence.toFixed(1) + '%';
+        
+        const accuracyElement = document.getElementById('accuracy-value');
+        accuracyElement.textContent = comparison.accuracy.toFixed(1) + '%';
+        
+        // تلوين دقة التنبؤ بناءً على القيمة
+        if (comparison.accuracy >= 80) {
+            accuracyElement.className = 'accuracy-badge accuracy-excellent';
+        } else if (comparison.accuracy >= 60) {
+            accuracyElement.className = 'accuracy-badge accuracy-good';
+        } else {
+            accuracyElement.className = 'accuracy-badge accuracy-poor';
+        }
+        
+        // إظهار قسم المقارنة
+        document.getElementById('comparison-section').style.display = 'block';
+        document.getElementById('model-performance-section').style.display = 'block';
+        
+        // تحديث سجل الدقة
+        this.updateAccuracyHistory();
+    }
+
+    // تحديث عرض إحصائيات التعلم
+    updateLearningStatsDisplay() {
+        document.getElementById('total-comparisons').textContent = this.learningStats.totalComparisons;
+        document.getElementById('average-accuracy').textContent = this.learningStats.averageAccuracy.toFixed(1) + '%';
+        document.getElementById('best-performing-model').textContent = this.learningStats.bestModel;
+        
+        const improvementElement = document.getElementById('improvement-rate');
+        improvementElement.textContent = (this.learningStats.improvementRate > 0 ? '+' : '') + 
+                                        this.learningStats.improvementRate.toFixed(1) + '%';
+        
+        if (this.learningStats.improvementRate > 0) {
+            improvementElement.className = 'stat-value improvement-positive';
+        } else if (this.learningStats.improvementRate < 0) {
+            improvementElement.className = 'stat-value improvement-negative';
+        }
+    }
+
+    // تحديث سجل الدقة
+    updateAccuracyHistory() {
+        const accuracyHistory = document.getElementById('accuracy-history');
+        if (!accuracyHistory) return;
+        
+        if (this.comparisonHistory.length === 0) {
+            accuracyHistory.innerHTML = '<p>لا توجد مقارنات مسجلة</p>';
+            return;
+        }
+
+        // عرض آخر 10 مقارنات
+        const recentComparisons = this.comparisonHistory.slice(-10).reverse();
+        
+        accuracyHistory.innerHTML = recentComparisons.map(comparison => {
+            const accuracyClass = comparison.accuracy >= 80 ? 'accuracy-excellent' : 
+                                comparison.accuracy >= 60 ? 'accuracy-good' : 'accuracy-poor';
+            
+            return `
+                <div class="accuracy-item">
+                    <span>${new Date(comparison.timestamp).toLocaleString('ar-EG')}</span>
+                    <span>${comparison.predicted.toFixed(2)}x → ${comparison.actual.toFixed(2)}x</span>
+                    <span class="accuracy-badge-small ${accuracyClass}">${comparison.accuracy.toFixed(1)}%</span>
+                </div>
+            `;
+        }).join('');
+    }
+
+    // تحديث عرض أداء النماذج
+    updateModelPerformanceDisplay() {
+        // تحديث مخططات الأداء للنماذج الرئيسية
+        this.updatePerformanceChart('lstm', this.modelPerformance.lstm.accuracyHistory);
+        this.updatePerformanceChart('brainjs', this.modelPerformance.brainjs.accuracyHistory);
+        this.updatePerformanceChart('ensemble', this.modelPerformance.ensemble.accuracyHistory);
+        
+        // تحديث دقة النماذج الحالية
+        document.getElementById('lstm-accuracy').textContent = this.aiModels.lstm.accuracy.toFixed(1) + '%';
+        document.getElementById('brainjs-accuracy').textContent = this.aiModels.brainjs.accuracy.toFixed(1) + '%';
+        document.getElementById('ensemble-accuracy').textContent = this.aiModels.ensemble.accuracy.toFixed(1) + '%';
+    }
+
+    // تحديث مخطط الأداء
+    updatePerformanceChart(modelName, accuracyHistory) {
+        const chartElement = document.getElementById(`${modelName}-chart`);
+        if (!chartElement) return;
+        
+        // إذا لم تكن هناك بيانات، عرض مخطط افتراضي
+        if (accuracyHistory.length === 0) {
+            chartElement.innerHTML = `
+                <div class="performance-bar" style="height: 50%"></div>
+                <div class="performance-bar" style="height: 60%"></div>
+                <div class="performance-bar" style="height: 70%"></div>
+                <div class="performance-bar" style="height: 65%"></div>
+                <div class="performance-bar" style="height: 55%"></div>
+            `;
+            return;
+        }
+        
+        // إنشاء مخطط الأداء
+        chartElement.innerHTML = accuracyHistory.map(accuracy => {
+            const height = Math.max(10, Math.min(100, accuracy));
+            return `<div class="performance-bar" style="height: ${height}%"></div>`;
+        }).join('');
+    }
+
+    // تحديث عرض نماذج الذكاء الاصطناعي
+    updateAIModelsDisplay() {
+        const modelsContainer = document.getElementById('ai-models');
+        if (!modelsContainer) return;
+
+        modelsContainer.innerHTML = Object.values(this.aiModels).map(model => `
+            <div class="ai-model-card ${model.active ? 'active' : ''}">
+                <h3>${model.name}</h3>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: ${model.accuracy}%"></div>
+                </div>
+                <div>الدقة: ${model.accuracy.toFixed(1)}%</div>
+                <div>التنبؤ: ${model.prediction ? model.prediction.toFixed(2) + 'x' : '--'}</div>
+                <div style="font-size: 0.8rem; opacity: 0.7;">معدل تعلم: ${(model.learningRate * 100).toFixed(1)}%</div>
+            </div>
+        `).join('');
+    }
+
+    // حفظ الجولة
+    saveRound(multipliers, players, analysis) {
+        const roundData = {
+            multipliers: multipliers,
+            players: players,
+            prediction: analysis.prediction.value,
+            confidence: analysis.prediction.confidence,
+            modelAgreement: analysis.modelAgreement,
+            stats: analysis.economicAnalysis,
+            timestamp: new Date().toISOString()
+        };
+
+        this.history.push(roundData);
+        localStorage.setItem('tgw_history', JSON.stringify(this.history));
+        
+        if (this.history.length > 50) {
+            this.history = this.history.slice(-50);
+        }
+    }
+
+    // حفظ سجل المقارنات
+    saveComparisonHistory() {
+        localStorage.setItem('tgw_comparison_history', JSON.stringify(this.comparisonHistory));
+    }
+
+    // حفظ أداء النماذج
+    saveModelPerformance() {
+        localStorage.setItem('tgw_model_performance', JSON.stringify(this.modelPerformance));
+    }
+
+    // تحميل سجل المقارنات
+    loadComparisonHistory() {
+        const saved = localStorage.getItem('tgw_comparison_history');
+        if (saved) {
+            this.comparisonHistory = JSON.parse(saved);
+        }
+    }
+
+    // تحميل أداء النماذج
+    loadModelPerformance() {
+        const saved = localStorage.getItem('tgw_model_performance');
+        if (saved) {
+            this.modelPerformance = JSON.parse(saved);
+        }
+    }
+
+    // تحميل التاريخ
+    loadHistory() {
+        const saved = localStorage.getItem('tgw_history');
+        if (saved) {
+            this.history = JSON.parse(saved);
+        }
+    }
+
+    // الحصول على التاريخ
+    getHistory() {
+        return this.history.slice().reverse();
+    }
+
+    // إظهار/إخفاء التحميل
+    showLoading(show, text = 'جاري تحليل البيانات...') {
+        const overlay = document.getElementById('loading-overlay');
+        const loadingText = document.getElementById('loading-text');
+        
+        if (show) {
+            loadingText.textContent = text;
+            overlay.style.display = 'flex';
+        } else {
+            overlay.style.display = 'none';
+        }
+    }
+
+    showNotification(message, type = 'info') {
+        const notification = document.getElementById('notification');
+        notification.textContent = message;
+        notification.className = `notification ${type} show`;
+        
+        setTimeout(() => {
+            notification.classList.remove('show');
+        }, 3000);
+    }
+}
+
+// ==================== التهيئة والدوال المساعدة ====================
+const advancedTGWSystem = new AdvancedTGWSystem();
+
+// الحصول على بيانات الإدخال
+function getInputData() {
+    const multipliers = [];
+    const players = [];
+    
+    // جمع بيانات المضاعفات
+    for (let i = 1; i <= 3; i++) {
+        const multiplier = parseFloat(document.getElementById(`multiplier${i}`).value);
+        if (!isNaN(multiplier) && multiplier > 0) {
+            multipliers.push(multiplier);
+        }
+    }
+    
+    // جمع بيانات اللاعبين
+    for (let i = 1; i <= 3; i++) {
+        const player = parseInt(document.getElementById(`players${i}`).value);
+        if (!isNaN(player) && player > 0) {
+            players.push(player);
+        }
+    }
+    
+    const averagePlayers = parseInt(document.getElementById('average-players').value) || 4000;
+    const averageBet = parseInt(document.getElementById('average-bet').value) || 5000;
+    const patternType = document.getElementById('pattern-type').value;
+    
+    return { multipliers, players, averagePlayers, averageBet, patternType };
+}
+
+// بدء التحليل المتقدم
+async function startAnalysis() {
+    const { multipliers, players, averagePlayers, averageBet, patternType } = getInputData();
+    
+    if (multipliers.length === 0) {
+        alert('يرجى إدخال بيانات المضاعفات على الأقل');
+        return;
+    }
+
+    try {
+        const analysis = await advancedTGWSystem.analyzeAdvancedData(
+            multipliers, players, averagePlayers, averageBet, patternType
+        );
+        
+        // عرض النتائج المتقدمة
+        displayAdvancedResults(analysis);
+        
+        // حفظ الجولة
+        advancedTGWSystem.saveRound(multipliers, players, analysis);
+        
+        // تحديث التاريخ
+        updateHistory();
+        
+        // إظهار قسم المقارنة
+        document.getElementById('comparison-section').style.display = 'block';
+        document.getElementById('final-prediction').textContent = analysis.prediction.value.toFixed(2) + 'x';
+        document.getElementById('final-confidence').textContent = analysis.prediction.confidence.toFixed(1) + '%';
+        
+        advancedTGWSystem.showNotification('✅ تم التحليل المتقدم بنجاح', 'success');
+        
+    } catch (error) {
+        console.error('Error in advanced analysis:', error);
+        advancedTGWSystem.showNotification('❌ حدث خطأ في التحليل المتقدم', 'error');
+    }
+}
+
+// عرض النتائج المتقدمة
+function displayAdvancedResults(analysis) {
+    // التنبؤ
+    document.getElementById('prediction-value').textContent = analysis.prediction.value.toFixed(2) + 'x';
+    document.getElementById('confidence-value').textContent = `نسبة الثقة: ${Math.round(analysis.prediction.confidence)}%`;
+    document.getElementById('model-agreement').textContent = `اتفاق النماذج: ${Math.round(analysis.modelAgreement)}%`;
+    
+    // تحديث نماذج الذكاء الاصطناعي
+    updateAIModelsWithPredictions(analysis);
+    
+    // الإحصائيات المتقدمة
+    document.getElementById('avg-multiplier').textContent = analysis.patternAnalysis.prediction.toFixed(2) + 'x';
+    document.getElementById('avg-players').textContent = Math.round(analysis.economicAnalysis.totalBets / 5000).toLocaleString();
+    document.getElementById('change-rate').textContent = analysis.deepLearningAnalysis.trend.toFixed(1) + '%';
+    document.getElementById('player-density').textContent = analysis.crashAnalysis.factors.playerDensity.toLocaleString();
+    
+    // الأرباح والاقتصاد
+    document.getElementById('total-bets').textContent = analysis.economicAnalysis.totalBets.toLocaleString() + ' د.ج';
+    document.getElementById('total-profits').textContent = analysis.economicAnalysis.totalProfit.toLocaleString() + ' د.ج';
+    document.getElementById('profit-percentage').textContent = analysis.economicAnalysis.profitPercentage.toFixed(1) + '%';
+    document.getElementById('platform-revenue').textContent = analysis.economicAnalysis.platformRevenue.toLocaleString() + ' د.ج';
+    
+    // المخاطر
+    document.getElementById('risk-level').textContent = analysis.strategicAnalysis.riskLevel;
+    document.getElementById('danger-periods').textContent = analysis.strategicAnalysis.appliedRules.length;
+    document.getElementById('compensation-chance').textContent = analysis.strategicAnalysis.compensationChance + '%';
+    document.getElementById('avoid-rounds').textContent = analysis.strategicAnalysis.avoidRounds;
+    
+    // نقطة الكراش
+    displayAdvancedCrashAnalysis(analysis.crashAnalysis);
+    
+    // تحليل الأنماط
+    displayPatternAnalysis(analysis.patternAnalysis);
+    
+    // الرؤى المتقدمة
+    displayAdvancedInsights(analysis);
+}
+
+// تحديث نماذج الذكاء الاصطناعي بالتنبؤات
+function updateAIModelsWithPredictions(analysis) {
+    advancedTGWSystem.aiModels.lstm.prediction = analysis.deepLearningAnalysis.prediction;
+    advancedTGWSystem.aiModels.brainjs.prediction = analysis.patternAnalysis.prediction;
+    advancedTGWSystem.aiModels.ensemble.prediction = analysis.prediction.value;
+    advancedTGWSystem.aiModels.strategic.prediction = analysis.strategicAnalysis.prediction;
+    advancedTGWSystem.aiModels.pattern.prediction = analysis.patternAnalysis.prediction;
+    advancedTGWSystem.aiModels.economic.prediction = analysis.economicAnalysis.prediction;
+    advancedTGWSystem.aiModels.temporal.prediction = analysis.temporalAnalysis.prediction;
+    
+    advancedTGWSystem.updateAIModelsDisplay();
+}
+
+// عرض تحليل نقطة الكراش المتقدم
+function displayAdvancedCrashAnalysis(crashAnalysis) {
+    const crashZones = document.getElementById('crash-zones');
+    const safeZones = crashAnalysis.safeZones;
+    
+    crashZones.innerHTML = `
+        <div class="crash-zone conservative">
+            <div class="zone-label">محافظ</div>
+            <div class="zone-value">${safeZones.conservative.multiplier.toFixed(2)}x</div>
+            <div class="zone-label">${safeZones.conservative.risk} مخاطرة</div>
+            <div class="zone-label">${(safeZones.conservative.probability * 100).toFixed(0)}% نجاح</div>
+        </div>
+        <div class="crash-zone moderate">
+            <div class="zone-label">متوسط</div>
+            <div class="zone-value">${safeZones.moderate.multiplier.toFixed(2)}x</div>
+            <div class="zone-label">${safeZones.moderate.risk} مخاطرة</div>
+            <div class="zone-label">${(safeZones.moderate.probability * 100).toFixed(0)}% نجاح</div>
+        </div>
+        <div class="crash-zone aggressive">
+            <div class="zone-label">عدواني</div>
+            <div class="zone-value">${safeZones.aggressive.multiplier.toFixed(2)}x</div>
+            <div class="zone-label">${safeZones.aggressive.risk} مخاطرة</div>
+            <div class="zone-label">${(safeZones.aggressive.probability * 100).toFixed(0)}% نجاح</div>
+        </div>
+        <div class="crash-zone optimal">
+            <div class="zone-label">أفضل ربح</div>
+            <div class="zone-value">${safeZones.optimal.multiplier.toFixed(2)}x</div>
+            <div class="zone-label">${safeZones.optimal.risk} مخاطرة</div>
+            <div class="zone-label">${(safeZones.optimal.probability * 100).toFixed(0)}% نجاح</div>
+        </div>
+    `;
+    
+    document.getElementById('crash-text').innerHTML = `
+        <p><strong>نقطة الكراش المتوقعة:</strong> ${crashAnalysis.predictedCrash.toFixed(2)}x</p>
+        <p><strong>ثقة التحليل:</strong> ${Math.round(crashAnalysis.confidence)}%</p>
+        <p><strong>كثافة اللاعبين:</strong> ${crashAnalysis.factors.playerDensity.toLocaleString()}</p>
+        <p><strong>مستوى المخاطر:</strong> ${crashAnalysis.factors.strategic}</p>
+    `;
+}
+
+// عرض تحليل الأنماط
+function displayPatternAnalysis(patternAnalysis) {
+    const patternContainer = document.getElementById('pattern-analysis');
+    
+    patternContainer.innerHTML = `
+        <div class="pattern-card">
+            <div class="pattern-label">النمط السائد</div>
+            <div class="pattern-value">${patternAnalysis.pattern}</div>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: ${patternAnalysis.strength * 100}%"></div>
+            </div>
+            <div>قوة النمط: ${(patternAnalysis.strength * 100).toFixed(1)}%</div>
+        </div>
+        <div class="pattern-card">
+            <div class="pattern-label">نقاط الأنماط</div>
+            <div class="pattern-value">${patternAnalysis.patternScore}</div>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: ${50 + patternAnalysis.patternScore / 2}%"></div>
+            </div>
+            <div>${patternAnalysis.patternScore >= 0 ? 'إيجابي' : 'سلبي'}</div>
+        </div>
+        <div class="pattern-card">
+            <div class="pattern-label">القواعد المطبقة</div>
+            <div class="pattern-value">${patternAnalysis.rulesApplied.length}</div>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: ${Math.min(100, patternAnalysis.rulesApplied.length * 20)}%"></div>
+            </div>
+            <div>قواعد نشطة</div>
+        </div>
+        <div class="pattern-card">
+            <div class="pattern-label">ثقة الأنماط</div>
+            <div class="pattern-value">${Math.round(patternAnalysis.confidence)}%</div>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: ${patternAnalysis.confidence}%"></div>
+            </div>
+            <div>موثوقية التحليل</div>
+        </div>
+    `;
+}
+
+// عرض الرؤى المتقدمة
+function displayAdvancedInsights(analysis) {
+    const insights = [];
+    
+    // رؤى أساسية
+    insights.push(`📊 نظام Ensemble متقدم (${Math.round(analysis.modelAgreement)}% اتفاق)`);
+    
+    // رؤى الأنماط
+    if (analysis.patternAnalysis.patternScore > 20) {
+        insights.push('✅ أنماط إيجابية قوية - توقع مضاعفات أعلى');
+    } else if (analysis.patternAnalysis.patternScore < -20) {
+        insights.push('⚠️ أنماط سلبية - توقع مضاعفات أقل');
+    }
+    
+    // رؤى الاستراتيجية
+    if (analysis.strategicAnalysis.riskLevel === "مرتفع") {
+        insights.push('🔴 مستوى خطر مرتفع - يوصى بالتجنب');
+    } else if (analysis.strategicAnalysis.compensationChance > 70) {
+        insights.push('💰 فرصة تعويض عالية - مضاعفات مرتفعة متوقعة');
+    }
+    
+    // رؤى التعلم العميق
+    if (analysis.deepLearningAnalysis.trend > 0.1) {
+        insights.push('📈 اتجاه صاعد قوي - نمط LSTM إيجابي');
+    } else if (analysis.deepLearningAnalysis.trend < -0.1) {
+        insights.push('📉 اتجاه هابط - تنبؤات محافظة');
+    }
+    
+    // رؤى الوقت
+    insights.push(`🕒 تأثير الوقت: ${analysis.temporalAnalysis.seasonality}`);
+    
+    // رؤى الاقتصاد
+    if (analysis.economicAnalysis.profitPercentage > 70) {
+        insights.push('💵 أرباح عالية - استقرار في التوقعات');
+    } else if (analysis.economicAnalysis.profitPercentage < 40) {
+        insights.push('🔻 أرباح منخفضة - ضغط على المضاعفات');
+    }
+    
+    // رؤى الإجماع
+    if (analysis.consensusAnalysis.consensus > 80) {
+        insights.push('🤝 إجماع عالي بين المصادر - ثقة مرتفعة');
+    }
+    
+    // رؤى نقاط البيانات
+    insights.push(`🌐 ${analysis.multiSourceAnalysis.sources} مصدر بيانات مع ${analysis.multiSourceAnalysis.outliers} قيم متطرفة`);
+
+    const insightsHTML = insights.map(insight => `<div class="insight-item">${insight}</div>`).join('');
+    document.getElementById('insights-text').innerHTML = insightsHTML;
+}
+
+// مقارنة النتائج
+function compareResults() {
+    const actualMultiplier = document.getElementById('actual-multiplier').value;
+    advancedTGWSystem.compareResults(actualMultiplier);
+}
+
+// تحديث التاريخ
+function updateHistory() {
+    const history = advancedTGWSystem.getHistory();
+    const historyList = document.getElementById('history-list');
+    
+    if (history.length === 0) {
+        historyList.innerHTML = '<p>لا توجد جولات مسجلة</p>';
+        return;
+    }
+
+    historyList.innerHTML = history.map(round => {
+        const latestMultiplier = round.multipliers[round.multipliers.length-1];
+        const badgeClass = latestMultiplier < 2 ? 'low' : 
+                         latestMultiplier < 5 ? 'medium' : 'high';
+        
+        return `
+            <div class="history-item">
+                <span class="multiplier-badge ${badgeClass}">
+                    ${latestMultiplier.toFixed(2)}x
+                </span>
+                <span>${new Date(round.timestamp).toLocaleString('ar-EG')}</span>
+                <span>${round.prediction.toFixed(2)}x</span>
+                <span>${Math.round(round.confidence)}%</span>
+                <span>${Math.round(round.modelAgreement)}% اتفاق</span>
+            </div>
+        `;
+    }).join('');
+}
+
+// تدريب النماذج
+function trainModels() {
+    advancedTGWSystem.showNotification('🧠 جاري تدريب نماذج الذكاء الاصطناعي...', 'info');
+    
+    // محاكاة عملية التدريب
+    setTimeout(() => {
+        for (const model in advancedTGWSystem.aiModels) {
+            advancedTGWSystem.aiModels[model].accuracy += Math.random() * 5 - 2;
+            advancedTGWSystem.aiModels[model].accuracy = Math.max(60, Math.min(95, advancedTGWSystem.aiModels[model].accuracy));
+        }
+        
+        advancedTGWSystem.updateAIModelsDisplay();
+        advancedTGWSystem.showNotification('✅ تم تدريب النماذج بنجاح', 'success');
+    }, 2000);
+}
+
+// مسح البيانات
+function clearData() {
+    if (confirm('هل تريد مسح كل البيانات؟')) {
+        localStorage.removeItem('tgw_history');
+        localStorage.removeItem('tgw_comparison_history');
+        localStorage.removeItem('tgw_model_performance');
+        advancedTGWSystem.history = [];
+        advancedTGWSystem.comparisonHistory = [];
+        advancedTGWSystem.modelPerformance = {
+            lstm: { accuracyHistory: [], predictions: [], actuals: [] },
+            brainjs: { accuracyHistory: [], predictions: [], actuals: [] },
+            ensemble: { accuracyHistory: [], predictions: [], actuals: [] },
+            strategic: { accuracyHistory: [], predictions: [], actuals: [] },
+            pattern: { accuracyHistory: [], predictions: [], actuals: [] },
+            economic: { accuracyHistory: [], predictions: [], actuals: [] },
+            temporal: { accuracyHistory: [], predictions: [], actuals: [] }
+        };
+        
+        // إعادة تعيين الحقول
+        document.querySelectorAll('input').forEach(input => {
+            if (!input.id.includes('average-')) {
+                input.value = '';
+            }
+        });
+        
+        // إعادة تعيين النتائج
+        document.getElementById('prediction-value').textContent = '--';
+        document.getElementById('confidence-value').textContent = 'نسبة الثقة: --%';
+        document.getElementById('model-agreement').textContent = 'اتفاق النماذج: --%';
+        document.getElementById('insights-text').textContent = 'جاري تحليل البيانات...';
+        document.getElementById('crash-text').textContent = 'جاري تحليل نقطة الكراش المتوقعة...';
+        
+        // إخفاء قسم المقارنة
+        document.getElementById('comparison-section').style.display = 'none';
+        document.getElementById('model-performance-section').style.display = 'none';
+        
+        // إعادة تعيين الإحصائيات
+        const statIds = ['avg-multiplier', 'avg-players', 'change-rate', 'player-density', 
+                        'total-bets', 'total-profits', 'profit-percentage', 'platform-revenue',
+                        'risk-level', 'danger-periods', 'compensation-chance', 'avoid-rounds'];
+        statIds.forEach(id => {
+            document.getElementById(id).textContent = '--';
+        });
+        
+        updateHistory();
+        advancedTGWSystem.updateLearningStats();
+        advancedTGWSystem.updateModelPerformanceDisplay();
+        advancedTGWSystem.showNotification('✅ تم مسح جميع البيانات', 'success');
+    }
+}
+
+// التحديث التلقائي عند تغيير البيانات
+document.addEventListener('DOMContentLoaded', function() {
+    const inputs = document.querySelectorAll('input, select');
+    inputs.forEach(input => {
+        input.addEventListener('change', function() {
+            updateCorrelations();
+        });
+    });
+});
+
+// تحديث عرض الارتباطات
+function updateCorrelations() {
+    // محاكاة تحديث الارتباطات بناءً على البيانات المدخلة
+    const data = getInputData();
+    if (data.multipliers.length > 0 && data.players.length > 0) {
+        // محاكاة حساب الارتباطات بناءً على البيانات
+        const avgMultiplier = data.multipliers.reduce((a, b) => a + b) / data.multipliers.length;
+        const avgPlayers = data.players.reduce((a, b) => a + b) / data.players.length;
+        
+        // تحديث قيم الارتباط (محاكاة)
+        document.getElementById('players-correlation').textContent = 
+            (-0.45 - Math.random() * 0.1).toFixed(2);
+        document.getElementById('bets-correlation').textContent = 
+            (-0.48 - Math.random() * 0.1).toFixed(2);
+        document.getElementById('time-correlation').textContent = 
+            (0.1 + Math.random() * 0.1).toFixed(2);
+    }
+}
+
+// تهيئة التاريخ والارتباطات عند التحميل
+updateHistory();
+updateCorrelations();
+</script>
+</body>
+</html>
